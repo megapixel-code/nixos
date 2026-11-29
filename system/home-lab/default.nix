@@ -169,7 +169,7 @@
           virtualHosts =
             let
               is_set = value: (lib.typeOf value) == "set";
-              home-lab_sub_attrs = builtins.filter (value: (is_set value)) (
+              home-lab_sub_attrs = builtins.filter (value: if value ? enable then value.enable else false) (
                 builtins.attrValues config.my.home-lab
               );
               all_auto_proxy = lib.filter (
@@ -239,6 +239,11 @@
                       ''
                         200 '
                         <html>
+                          <style>
+                            :root {
+                              color-scheme: light dark;
+                            }
+                          </style>
                           <body>
                               ${all_content}
                           </body>
