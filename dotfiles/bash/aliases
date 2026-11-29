@@ -26,7 +26,8 @@ y() {
 git() {
 	if [[ $* == "pr" ]]; then
 		command git pull --rebase
-		# if the rebase did not work do git rebase --abort
+	elif [[ $* == "pf" ]]; then
+		command git push --force-with-lease
 	else
 		command git "$@"
 	fi
