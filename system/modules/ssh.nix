@@ -8,11 +8,10 @@
   ...
 }:
 {
+  # TODO: use program.ssh ?
   config = lib.mkMerge [
     (lib.mkIf (config.home-manager.users.${user}.my.module_ssh.config == "server") {
       # server config
-      sops.secrets."ssh/privateKeys/servers" = { };
-
       networking.firewall.allowedTCPPorts = lib.mkIf (
         !(hostName == "router")
       ) config.services.openssh.ports;
@@ -20,6 +19,7 @@
         lib.mkIf (hostName == "router")
           config.services.openssh.ports;
 
+      sops.secrets."ssh/privateKeys/servers" = { };
       services.openssh = {
         enable = true;
         openFirewall = false;
@@ -37,15 +37,11 @@
       sops.templates."${user}" = {
         content =
           let
-            oneToString = (
-              personalHostName:
-              lib.concatStringsSep " " [
-                "${config.sops.placeholder."ssh/publicKeys/personal"}"
-                "${user}@${personalHostName}"
-              ]
-              + "\n"
+            allToString = lib.concatStringsSep "\n" (
+              map (
+                personalHostName: "${config.sops.placeholder."ssh/publicKeys/personal"} ${user}@${personalHostName}"
+              ) allPersonalHostNames
             );
-            allToString = lib.concatStrings (map oneToString allPersonalHostNames);
           in
           ''
             ${allToString}
@@ -74,18 +70,13 @@
       };
       sops.secrets."ssh/publicKeys/servers" = { };
       sops.templates."known_hosts" = {
-        # TODO: better code / use program.ssh ?
         content =
           let
-            oneToString = (
-              ServerHostName:
-              lib.concatStringsSep " " [
-                ServerHostName
-                "${config.sops.placeholder."ssh/publicKeys/servers"}"
-              ]
-              + "\n"
+            allToString = lib.concatStringsSep "\n" (
+              map (
+                ServerHostName: "${ServerHostName} ${config.sops.placeholder."ssh/publicKeys/servers"}"
+              ) allServerHostNames
             );
-            allToString = lib.concatStrings (map oneToString allServerHostNames);
           in
           ''
             ${allToString}
