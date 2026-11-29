@@ -47,6 +47,39 @@ local function autoscheme()
    vim.cmd( "silent !kill -SIGUSR1 $(pidof kitty)" ); -- reload terminal
 end;
 
+local dark_themes = {
+   "vscode",
+   "gruber-darker",
+   "github_dark_default",
+   "lackluster",
+   "no-clown-fiesta-dark",
+   "vague",
+   "kanso-ink",
+   "kanagawa-paper-ink",
+   "zenwritten",
+   "rosebones",
+   "tokyobones",
+   "neobones",
+   "base16-ashes",
+   "base16-kanagawa-dragon",
+   "base16-vulcan",
+   "base16-tarot",
+   "mfd-dark",
+   "ef-winter",
+   "ef-deuteranopia-dark",
+   "ef-atlantis",
+};
+local light_themes = {
+   "ef-summer",
+   "ef-elea-light",
+   "ef-orange",
+   "modus_operandi",
+};
+local all_themes = dark_themes;
+for _, value in ipairs( light_themes ) do
+   table.insert( all_themes, value );
+end;
+
 return {
    -- "Megapixel-code/color-skimer.nvim",
    -- OR localy:
@@ -64,35 +97,7 @@ return {
    --- @module "color-skimer"
    --- @type color_skimer_config
    opts = {
-      colorscheme = {
-         "vscode",
-         "gruber-darker",
-         "github_dark_default",
-         "lackluster",
-         "no-clown-fiesta-dark",
-         "vague",
-         "kanso-ink",
-         "kanagawa-paper-ink",
-         "zenwritten",
-         "rosebones",
-         "tokyobones",
-         "neobones",
-         "base16-ashes",
-         "base16-kanagawa-dragon",
-         "base16-vulcan",
-         "base16-tarot",
-         "mfd-dark",
-         "ef-winter",
-         "ef-deuteranopia-dark",
-         "ef-atlantis",
-
-         "ef-summer",
-         "ef-elea-light",
-         "ef-orange",
-         "modus_operandi",
-
-         -- [PROBATION]
-      },
+      colorscheme = all_themes,
 
       name_override = {
          ["github_dark_default"] = "github",
@@ -133,8 +138,15 @@ return {
 
       pre_save = {},
       post_save = {
-         ["*"] = function()
+         ["*"] = function( colorscheme )
             autoscheme();
+            local cmd = "silent !dconf write /org/gnome/desktop/interface/color-scheme ";
+            if (vim.list_contains( light_themes, colorscheme )) then
+               cmd = cmd .. "'\"prefer-light\"'";
+            else
+               cmd = cmd .. "'\"prefer-dark\"'";
+            end;
+            vim.cmd( cmd );
          end,
       },
    },
