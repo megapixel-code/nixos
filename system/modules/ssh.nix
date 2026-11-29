@@ -3,14 +3,17 @@
   user,
   hostName,
   lib,
+  pkgs-stable,
   allServerHostNames,
   allPersonalHostNames,
   ...
 }:
+let
+  cfg_type = config.home-manager.users.${user}.my.module_ssh.config;
+in
 {
-  # TODO: use program.ssh ?
   config = lib.mkMerge [
-    (lib.mkIf (config.home-manager.users.${user}.my.module_ssh.config == "server") {
+    (lib.mkIf (cfg_type == "server") {
       # server config
       networking.firewall.allowedTCPPorts = lib.mkIf (
         !(hostName == "router")
@@ -52,7 +55,7 @@
       };
     })
 
-    (lib.mkIf (config.home-manager.users.${user}.my.module_ssh.config == "personal") {
+    (lib.mkIf (cfg_type == "personal") {
       # user config
       sops.secrets."ssh/publicKeys/personal" = { };
       sops.templates."id_ed25519.pub" = {
@@ -68,22 +71,15 @@
         mode = "440";
         group = "wheel";
       };
-      sops.secrets."ssh/publicKeys/servers" = { };
-      sops.templates."known_hosts" = {
-        content =
-          let
-            allToString = lib.concatStringsSep "\n" (
-              map (
-                ServerHostName: "${ServerHostName} ${config.sops.placeholder."ssh/publicKeys/servers"}"
-              ) allServerHostNames
-            );
-          in
-          ''
-            ${allToString}
-          '';
-        path = "/home/${user}/.ssh/known_hosts";
-        mode = "440";
-        group = "wheel";
+
+      programs.ssh = {
+        package = pkgs-stable.openssh;
+        knownHosts = {
+          servers = {
+            hostNames = allServerHostNames;
+            publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGOLBQ+n8janwFcHTsT1IP0dWOc0q4whQ9p/A46FWW3f";
+          };
+        };
       };
 
       services.openssh = {
