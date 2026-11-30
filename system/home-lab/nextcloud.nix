@@ -3,6 +3,7 @@
   user,
   config,
   pkgs-stable,
+  my_lib,
   ...
 }:
 let
@@ -11,24 +12,7 @@ let
   cfg = home-lab.${service};
 in
 {
-  options = {
-    my.home-lab.${service} = {
-      enable = lib.mkEnableOption "enable ${service}";
-      auto-proxy = lib.mkEnableOption "automaticaly proxy";
-      prefix = lib.mkOption {
-        type = lib.types.str;
-      };
-      host = lib.mkOption {
-        type = lib.types.str;
-      };
-      port = lib.mkOption {
-        type = lib.types.int;
-      };
-      category = lib.mkOption {
-        type = lib.types.str;
-      };
-    };
-  };
+  options = my_lib.makeServiceOption service;
 
   config = lib.mkIf cfg.enable {
     services.${service} = {

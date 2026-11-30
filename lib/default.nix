@@ -1,7 +1,6 @@
 {
   inputs,
   system,
-  user,
   ...
 }:
 let
@@ -29,4 +28,23 @@ in
         package
       ];
     };
+
+  makeServiceOption = service: {
+    my.home-lab.${service} = {
+      enable = lib.mkEnableOption "enable ${service}";
+      auto-proxy = lib.mkEnableOption "automaticaly proxy";
+      prefix = lib.mkOption {
+        type = lib.types.str;
+      };
+      host = lib.mkOption {
+        type = lib.types.str;
+      };
+      port = lib.mkOption {
+        type = lib.types.int;
+      };
+      category = lib.mkOption {
+        type = lib.types.str;
+      };
+    };
+  };
 }

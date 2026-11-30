@@ -2,6 +2,7 @@
   lib,
   config,
   user,
+  my_lib,
   ...
 }:
 let
@@ -26,29 +27,15 @@ let
   // arr;
 in
 {
-  options = {
-    my.home-lab = {
-      ${service} = {
-        enable = lib.mkEnableOption "enable arr stack";
-      };
-    }
-    // (lib.mapAttrs (name: _: {
-      enable = lib.mkEnableOption "enable ${name} in arr container";
-      auto-proxy = lib.mkEnableOption "automaticaly proxy";
-      prefix = lib.mkOption {
-        type = lib.types.str;
-      };
-      host = lib.mkOption {
-        type = lib.types.str;
-      };
-      port = lib.mkOption {
-        type = lib.types.int;
-      };
-      category = lib.mkOption {
-        type = lib.types.str;
-      };
-    }) services);
-  };
+  options =
+    lib.recursiveUpdate
+      {
+        my.home-lab.${service}.enable = lib.mkEnableOption "enable arr stack";
+      }
+      (
+        builtins.foldl' (acc: elem: lib.recursiveUpdate acc elem) {
+        } (map (service: my_lib.makeServiceOption service) (lib.attrNames services))
+      );
 
   config = lib.mkIf cfg.enable {
     my.home-lab = lib.mapAttrs (name: port: {
