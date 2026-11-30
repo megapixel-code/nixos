@@ -19,7 +19,7 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
-      # package = pkgs-stable.fail2ban; FIXME: breaks services with "readonly db" error
+      package = pkgs-stable.fail2ban;
       maxretry = 3;
       ignoreIP = [
         config.my.networking.wireguard.subnet

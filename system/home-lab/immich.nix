@@ -21,7 +21,7 @@ in
 
     services.${service} = {
       enable = true;
-      # package = pkgs-stable.immich; TODO: uncomment on next stable release ( december 2026 )
+      package = pkgs-stable.immich;
       host = "127.0.0.1";
       openFirewall = false;
     };

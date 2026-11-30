@@ -138,7 +138,8 @@
             email = "chainemegapixel+acme@gmail.com";
 
             dnsProvider = "duckdns";
-            dnsPropagationCheck = false;
+            dnsAuthoritativePropagationCheck = false;
+            dnsRecursivePropagationCheck = false;
             environmentFile = config.sops.templates."acme.env".path;
 
             group = config.services.nginx.group;

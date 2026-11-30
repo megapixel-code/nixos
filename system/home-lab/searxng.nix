@@ -22,7 +22,7 @@ in
     sops.secrets."searxng/key" = { };
     services.searx = {
       enable = true;
-      # package = pkgs-stable.searxng; # TODO: uncomment
+      package = pkgs-stable.searxng;
       redisCreateLocally = true;
 
       configureUwsgi = true;
