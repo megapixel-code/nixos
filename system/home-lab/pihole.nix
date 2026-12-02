@@ -89,18 +89,39 @@ in
 
       settings = {
         dns = {
-          #TODO: remove
           upstreams = [
             "127.0.0.1#${lib.toString dnsproxy_port}"
           ];
           piholePTR = "HOSTNAME";
-          hosts = [
-            "${config.my.networking.server.ip} ${home-lab.baseDomain}"
-          ];
+          hosts =
+            let
+              home-lab_sub_attrs = builtins.filter (value: if value ? enable then value.enable else false) (
+                builtins.attrValues config.my.home-lab
+              );
+              all_prefixes = lib.concatLists (
+                map (sub_attrs: if (sub_attrs ? prefix) then [ sub_attrs.prefix ] else [ ]) home-lab_sub_attrs
+              );
+            in
+            [
+              "${config.my.networking.router.ip} router"
+              "${config.my.networking.server.ip} server"
+              "${config.my.networking.server.ip} ${home-lab.baseDomain}"
+            ]
+            ++ lib.concatLists (
+              map (prefix: [
+                "${config.my.networking.server.ip} ${prefix}.${home-lab.baseDomain}"
+              ]) all_prefixes
+            );
+
           listeningMode = "ALL";
           optimizer = 43200; # 12h
         };
-
+        webserver.api.excludeDomains = [
+          # TODO: block all non-A request for baseDomain.
+          # not working, log files for flt shows no regex got compiled
+          # https://docs.pi-hole.net/regex/
+          # https://docs.pi-hole.net/regex/pi-hole/
+        ];
       };
 
       lists =
