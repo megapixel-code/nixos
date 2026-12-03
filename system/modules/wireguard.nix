@@ -59,6 +59,7 @@ in
             ];
             privateKeyFile = config.sops.secrets.${sops_private_key_name}.path;
 
+            dns = lib.mkIf (config_type == "personal") cfg.router.dns_ips;
             peers =
               if (config_type == "server") then
                 lib.map (peer: {
