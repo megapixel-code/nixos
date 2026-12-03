@@ -88,7 +88,6 @@
 
         networking = {
           firewall.enable = true;
-          nameservers = cfg.router.dns_ips;
         };
       }
 
@@ -100,10 +99,8 @@
         };
 
         networking = {
-          dhcpcd.extraConfig = "nohook resolv.conf"; # ignore dhcp dns recommendation
           networkmanager = {
             enable = true;
-            dns = "none"; # networkmanager will not modify resolv.conf
             wifi.powersave = false;
           };
           hosts = {
@@ -113,6 +110,7 @@
       })
 
       (lib.mkIf config.home-manager.users.${user}.my.module_home_lab.enable {
+        # TODO: maybe 127.0.0.1 for nameserver, try to close port 53
         networking = {
           domain = "${config.my.home-lab.baseDomain}";
           usePredictableInterfaceNames = false;
@@ -131,6 +129,11 @@
 
         networking = {
           usePredictableInterfaceNames = true;
+
+          # TODO: maybe long therm add wireguard config and close all ports exept ssh from the inside
+          nameservers = cfg.router.dns_ips;
+          dhcpcd.extraConfig = "nohook resolv.conf"; # ignore dhcp dns recommendation
+          networkmanager.dns = "none"; # networkmanager will not modify resolv.conf
 
           defaultGateway = {
             address = "192.168.1.1";
