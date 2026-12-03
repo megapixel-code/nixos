@@ -55,9 +55,6 @@ void display_device_info(list_device_info list_device_info)
                          "connected") ) {
          continue;
       }
-      if ( lib_same_str(list_device_info.device_infos[i].type, "wireguard") ) {
-         continue;
-      }
 
       if ( n_displayed ) {
          printf(" & ");
@@ -68,6 +65,8 @@ void display_device_info(list_device_info list_device_info)
       } else if ( lib_same_str(list_device_info.device_infos[i].type,
                                "wifi") ) {
          printf("%s", list_device_info.device_infos[i].connection);
+      } else if ( lib_same_str(list_device_info.device_infos[i].type, "wireguard") ){
+         printf("wg");
       }
 
       n_displayed++;
