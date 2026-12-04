@@ -131,6 +131,7 @@
           usePredictableInterfaceNames = true;
 
           # TODO: maybe long therm add wireguard config and close all ports exept ssh from the inside
+          #       open port 53 (dns) only from wg interface
           nameservers = cfg.router.dns_ips;
           dhcpcd.extraConfig = "nohook resolv.conf"; # ignore dhcp dns recommendation
           networkmanager.dns = "none"; # networkmanager will not modify resolv.conf
