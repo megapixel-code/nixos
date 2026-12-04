@@ -24,8 +24,6 @@
     };
   };
 
-  # TODO: patch holes : sudo netstat -ntulp
-
   config =
     let
       cfg = config.my.home-lab;
@@ -153,7 +151,7 @@
           };
         };
 
-        networking.firewall.allowedTCPPorts = [
+        networking.firewall.interfaces."${config.my.networking.wireguard.interface}".allowedTCPPorts = [
           80
           443
         ];
