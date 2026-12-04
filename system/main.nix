@@ -126,7 +126,7 @@
         upgrade = false; # disable because useless since we are using a flake
         dates = "04:00";
         allowReboot = true;
-        randomizedDelaySec = "10min";
+        randomizedDelaySec = "30m";
       };
     })
 
