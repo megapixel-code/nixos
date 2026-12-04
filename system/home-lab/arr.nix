@@ -1,7 +1,6 @@
 {
   lib,
   config,
-  user,
   my_lib,
   ...
 }:
@@ -14,17 +13,10 @@ let
 
   i2p_httpproxy_available = false;
 
-  arr = {
-    radarr = 7878;
-    prowlarr = 9696;
-    sonarr = 8989;
-  };
-
   services = {
     i2p = 7070;
     qbittorrent = 8080;
-  }
-  // arr;
+  };
 in
 {
   options =
@@ -119,7 +111,6 @@ in
             arr = {
               name = "arr";
               gid = 6969;
-              members = lib.attrNames arr;
             };
           };
 
@@ -168,6 +159,12 @@ in
                         Host = "127.0.0.1";
                       };
                       DefaultSavePath = home-lab.paths.downloads.path;
+                      TempPathEnabled = true;
+                      DisableAutoTMMByDefault = false;
+                      DisableAutoTMMTriggers = {
+                        CategorySavePathChanged = false;
+                        DefaultSavePathChanged = false;
+                      };
                       Interface = "lo";
                       InterfaceAddress = "127.0.0.1";
                       ProxyPeerConnections = true;
@@ -201,20 +198,6 @@ in
                 };
               };
             }
-
-            (lib.mapAttrs (name: value: {
-              enable = true;
-              openFirewall = true;
-
-              settings = {
-                server = {
-                  urlbase = "localhost";
-                  bindaddress = "*";
-                  port = value;
-                  AllowedHosts = "";
-                };
-              };
-            }) arr)
           ];
 
           system.stateVersion = "25.05";
