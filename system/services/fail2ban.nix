@@ -6,12 +6,11 @@
 }:
 let
   service = "fail2ban";
-  home-lab = config.my.home-lab;
-  cfg = home-lab.${service};
+  cfg = config.my.services.${service};
 in
 {
   options = {
-    my.home-lab.${service} = {
+    my.services.${service} = {
       enable = lib.mkEnableOption "enable ${service}";
     };
   };

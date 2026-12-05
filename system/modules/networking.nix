@@ -112,7 +112,7 @@
       (lib.mkIf config.home-manager.users.${user}.my.module_home_lab.enable {
         # TODO: maybe 127.0.0.1 for nameserver, try to close port 53
         networking = {
-          domain = "${config.my.home-lab.baseDomain}";
+          domain = "${config.my.home_lab.baseDomain}";
           usePredictableInterfaceNames = false;
           wireless.enable = false;
           hosts = {

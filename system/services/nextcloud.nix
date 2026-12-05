@@ -8,8 +8,8 @@
 }:
 let
   service = "nextcloud";
-  home-lab = config.my.home-lab;
-  cfg = home-lab.${service};
+  hl = config.my.home_lab;
+  cfg = config.my.services.${service};
 in
 {
   options = my_lib.makeServiceOption service;
@@ -19,7 +19,7 @@ in
       enable = true;
       configureRedis = true; # caching
       https = true;
-      hostName = "${cfg.prefix}.${home-lab.baseDomain}";
+      hostName = "${cfg.prefix}.${hl.baseDomain}";
       package = pkgs-stable.nextcloud35;
       database.createLocally = true;
 
@@ -47,7 +47,7 @@ in
 
     services.nginx.virtualHosts = {
       "${config.services.${service}.hostName}" = {
-        useACMEHost = home-lab.baseDomain;
+        useACMEHost = hl.baseDomain;
         forceSSL = true;
       };
     };

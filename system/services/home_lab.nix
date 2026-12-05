@@ -6,41 +6,43 @@
 }:
 {
   options = {
-    my.home-lab = {
-      enable = lib.mkEnableOption "enable home-lab";
-      baseDomain = lib.mkOption { type = lib.types.str; };
-      paths =
-        let
-          mkPathOpt = opt_name: {
-            ${opt_name} = {
-              path = lib.mkOption { type = lib.types.path; };
-              mode = lib.mkOption { type = lib.types.str; };
-              user = lib.mkOption { type = lib.types.str; };
-              group = lib.mkOption { type = lib.types.str; };
+    my = {
+      home_lab = {
+        enable = lib.mkEnableOption "enable services";
+        baseDomain = lib.mkOption { type = lib.types.str; };
+      };
+      services = {
+        paths =
+          let
+            mkPathOpt = opt_name: {
+              ${opt_name} = {
+                path = lib.mkOption { type = lib.types.path; };
+                mode = lib.mkOption { type = lib.types.str; };
+                user = lib.mkOption { type = lib.types.str; };
+                group = lib.mkOption { type = lib.types.str; };
+              };
             };
-          };
-        in
-        mkPathOpt "movies" // mkPathOpt "series" // mkPathOpt "downloads";
+          in
+          mkPathOpt "movies" // mkPathOpt "series" // mkPathOpt "downloads";
+      };
     };
   };
 
   config =
     let
-      cfg = config.my.home-lab;
+      cfg = config.my.services;
+      hl = config.my.home_lab;
     in
     lib.mkMerge [
       {
-        my.home-lab = {
+        my.home_lab = {
           enable = config.home-manager.users.${user}.my.module_home_lab.enable;
           baseDomain = "ivanchtp.duckdns.org";
         };
       }
 
-      (lib.mkIf cfg.enable {
-        my.home-lab = {
-          fail2ban = {
-            enable = true;
-          };
+      (lib.mkIf hl.enable {
+        my.services = {
           arr_stack = {
             enable = true;
           };
@@ -111,7 +113,7 @@
         };
 
         # ensure dirs are present on the machine
-        systemd.tmpfiles.settings."home-lab-paths" = lib.mapAttrs' (
+        systemd.tmpfiles.settings."services-paths" = lib.mapAttrs' (
           name: value:
           lib.nameValuePair "${value.path}" {
             d = {
@@ -144,13 +146,14 @@
             reloadServices = [ "nginx.service" ];
           };
           certs = {
-            "${cfg.baseDomain}" = {
-              domain = "${cfg.baseDomain}";
-              extraDomainNames = [ "*.${cfg.baseDomain}" ];
+            "${hl.baseDomain}" = {
+              domain = "${hl.baseDomain}";
+              extraDomainNames = [ "*.${hl.baseDomain}" ];
             };
           };
         };
 
+        my.services.fail2ban.enable = true;
         networking.firewall.interfaces."${config.my.networking.wireguard.interface}".allowedTCPPorts = [
           80
           443
@@ -168,18 +171,18 @@
           virtualHosts =
             let
               is_set = value: (lib.typeOf value) == "set";
-              home-lab_sub_attrs = builtins.filter (value: if value ? enable then value.enable else false) (
-                builtins.attrValues config.my.home-lab
+              services_sub_attrs = builtins.filter (value: if value ? enable then value.enable else false) (
+                builtins.attrValues config.my.services
               );
               all_auto_proxy = lib.filter (
                 attr: if attr ? auto-proxy then attr.auto-proxy else false
-              ) home-lab_sub_attrs;
+              ) services_sub_attrs;
             in
             lib.mkMerge [
               (lib.mkMerge (
                 map (attr: {
-                  "${attr.prefix}.${cfg.baseDomain}" = {
-                    useACMEHost = cfg.baseDomain;
+                  "${attr.prefix}.${hl.baseDomain}" = {
+                    useACMEHost = hl.baseDomain;
                     forceSSL = true;
 
                     locations."/" = {
@@ -190,19 +193,19 @@
                 }) all_auto_proxy
               ))
               {
-                "${config.my.home-lab.baseDomain}" = {
-                  useACMEHost = config.my.home-lab.baseDomain;
+                "${hl.baseDomain}" = {
+                  useACMEHost = hl.baseDomain;
                   forceSSL = true;
 
                   locations."/" = {
                     return =
                       let
-                        all_categories = lib.uniqueStrings (builtins.catAttrs "category" home-lab_sub_attrs);
+                        all_categories = lib.uniqueStrings (builtins.catAttrs "category" services_sub_attrs);
                         get_prefixes = attrs: builtins.catAttrs "prefix" attrs;
                         get_prefixes_category =
                           category:
                           get_prefixes (
-                            builtins.filter (a: if a ? category then (a.category == category) else false) home-lab_sub_attrs
+                            builtins.filter (a: if a ? category then (a.category == category) else false) services_sub_attrs
                           );
 
                         mkContent = (
@@ -218,7 +221,7 @@
                             map (prefix: ''
                               <tr>
                                 <td>
-                                  <a href="https://${prefix}.${config.my.home-lab.baseDomain}">
+                                  <a href="https://${prefix}.${hl.baseDomain}">
                                     ${prefix}
                                   </a>
                                 </td>
