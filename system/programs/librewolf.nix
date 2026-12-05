@@ -119,42 +119,24 @@
         ExtensionSettings =
           let
             moz = short: "https://addons.mozilla.org/firefox/downloads/latest/${short}/latest.xpi";
+            all_extentsions = {
+              "{3b84c123-55bd-4a5f-b681-75c40be99dbc}" = "windows-95-browser";
+              "{446900e4-71c2-419f-a6a7-df9c091e268b}" = "bitwarden-password-manager";
+              "uBlock0@raymondhill.net" = "ublock-origin";
+              "CanvasBlocker@kkapsner.de" = "canvasblocker";
+              "sponsorBlocker@ajay.app" = "sponsorblock";
+              "{762f9885-5a13-4abd-9c77-433dcd38b8fd}" = "return-youtube-dislikes";
+              "myallychou@gmail.com" = "youtube-recommended-videos";
+              "tridactyl.vim@cmcaine.co.uk" = "tridactyl-vim";
+            };
           in
           {
             "*".installation_mode = "blocked"; # blocks all addons except the ones specified below
-            "{3b84c123-55bd-4a5f-b681-75c40be99dbc}" = {
-              install_url = moz "windows-95-browser";
-              installation_mode = "force_installed";
-            };
-            "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
-              install_url = moz "bitwarden-password-manager";
-              installation_mode = "force_installed";
-            };
-            "uBlock0@raymondhill.net" = {
-              install_url = moz "ublock-origin";
-              installation_mode = "force_installed";
-            };
-            "CanvasBlocker@kkapsner.de" = {
-              install_url = moz "canvasblocker";
-              installation_mode = "force_installed";
-            };
-            "sponsorBlocker@ajay.app" = {
-              install_url = moz "sponsorblock";
-              installation_mode = "force_installed";
-            };
-            "{762f9885-5a13-4abd-9c77-433dcd38b8fd}" = {
-              install_url = moz "return-youtube-dislikes";
-              installation_mode = "force_installed";
-            };
-            "myallychou@gmail.com" = {
-              install_url = moz "youtube-recommended-videos";
-              installation_mode = "force_installed";
-            };
-            "tridactyl.vim@cmcaine.co.uk" = {
-              install_url = moz "tridactyl-vim";
-              installation_mode = "force_installed";
-            };
-          };
+          }
+          // lib.mapAttrs (_: url: {
+            install_url = moz url;
+            installation_mode = "force_installed";
+          }) all_extentsions;
       };
 
       # ---- PREFERENCES ----
