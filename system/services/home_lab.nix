@@ -43,7 +43,7 @@
 
       (lib.mkIf hl.enable {
         my.services = {
-          arr_stack = {
+          torrent_stack = {
             enable = true;
           };
 
