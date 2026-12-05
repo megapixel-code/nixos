@@ -5,8 +5,8 @@
   ...
 }:
 let
-  service = "arr_stack";
-  container_name = "arr";
+  service = "torrent_stack";
+  container_name = "torrent";
   services = config.my.services;
   cfg = services.${service};
   networking = config.my.networking;
@@ -22,7 +22,7 @@ in
   options =
     lib.recursiveUpdate
       {
-        my.services.${service}.enable = lib.mkEnableOption "enable arr stack";
+        my.services.${service}.enable = lib.mkEnableOption "enable torrent stack";
       }
       (
         builtins.foldl' (acc: elem: lib.recursiveUpdate acc elem) {
@@ -34,7 +34,7 @@ in
       enable = true;
       auto-proxy = true;
       prefix = "${name}";
-      category = "arr";
+      category = "torrent";
       port = port;
       host = "192.168.100.2";
     }) services_ports;
@@ -108,7 +108,7 @@ in
           };
 
           users.groups = {
-            arr = {
+            data = {
               name = "data";
               gid = 6969;
             };
