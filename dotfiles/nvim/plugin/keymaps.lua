@@ -1,8 +1,9 @@
 -- ~~~ [[ Basic Keymaps ]] ~~~
 
--- [Restart editor]
-vim.keymap.set( "n", "<leader>rr", "<cmd>restart<CR>", { desc = "restart the editor" } );
-
+-- [Basic]
+vim.keymap.set( "n", "<leader>rr", "<cmd>restart<CR>",    { desc = "restart the editor" } );
+vim.keymap.set( "n", "<Esc>",      "<cmd>nohlsearch<CR>", { desc = "Clears higlighting of search" } );
+vim.keymap.set( "n", "<leader>z",  "<cmd>only<CR>" );
 
 -- [Visual mode]
 vim.keymap.set( "x", "J", ":m '>+1<CR>gv=gv", { desc = "move selected down" } );
@@ -19,21 +20,10 @@ vim.keymap.set( "n", "<leader>tf", function()
                    end;
                 end, { desc = "Toggle French spelling" } );
 
-
--- [Clear highlights]
-vim.keymap.set( "n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clears higlighting of search" } );
-
-
 -- [lsp]
 vim.keymap.set( "n", "K",   vim.lsp.buf.hover,       { desc = "Hover Information" } );
 vim.keymap.set( "n", "grd", vim.lsp.buf.declaration, { desc = "goto declaration" } );
 vim.keymap.set( "n", "grf", vim.lsp.buf.definition,  { desc = "goto definition" } );
-
-
--- [Quickfix]
-vim.keymap.set( "n", "<leader>j", "<cmd>cnext<CR>", { desc = "next element in the quickfix list" } );
-vim.keymap.set( "n", "<leader>k", "<cmd>cprev<CR>", { desc = "previous element in the quickfix list" } );
-
 
 -- ~~~ [[ Plugins Keymaps ]] ~~~
 
