@@ -85,26 +85,26 @@
           paths =
             let
               base_dir = "/data";
-              arr_group_id = 6969;
+              data_group_id = 6969;
             in
             {
               movies = {
                 path = "${base_dir}/media/movies";
                 mode = "0770";
                 user = "${user}";
-                group = lib.toString arr_group_id;
+                group = lib.toString data_group_id;
               };
               series = {
                 path = "${base_dir}/media/series";
                 mode = "0770";
                 user = "${user}";
-                group = lib.toString arr_group_id;
+                group = lib.toString data_group_id;
               };
               downloads = {
                 path = "${base_dir}/media/downloads";
                 mode = "0770";
                 user = "${user}";
-                group = lib.toString arr_group_id;
+                group = lib.toString data_group_id;
               };
               # TODO: add paths with other services
             };

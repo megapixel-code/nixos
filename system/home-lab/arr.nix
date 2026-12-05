@@ -109,7 +109,7 @@ in
 
           users.groups = {
             arr = {
-              name = "arr";
+              name = "data";
               gid = 6969;
             };
           };
@@ -144,7 +144,7 @@ in
                 enable = true;
 
                 webuiPort = services.qbittorrent;
-                group = "arr";
+                group = "data";
 
                 serverConfig = {
                   LegalNotice.Accepted = true;
