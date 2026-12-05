@@ -42,10 +42,6 @@
       universal-ctags
 
       # language servers
-      jdk
-      jre
-      jdt-language-server # java
-      nodejs
       lua-language-server # lua
       pyrefly # python
       clang-tools # c cpp
