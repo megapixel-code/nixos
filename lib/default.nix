@@ -30,7 +30,7 @@ in
     };
 
   makeServiceOption = service: {
-    my.home-lab.${service} = {
+    my.services.${service} = {
       enable = lib.mkEnableOption "enable ${service}";
       auto-proxy = lib.mkEnableOption "automaticaly proxy";
       prefix = lib.mkOption {

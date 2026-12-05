@@ -7,14 +7,13 @@
 }:
 let
   service = "searxng";
-  home-lab = config.my.home-lab;
-  cfg = home-lab.${service};
+  cfg = config.my.services.${service};
 in
 {
   options = my_lib.makeServiceOption service;
 
   config = lib.mkIf cfg.enable {
-    my.home-lab.${service} = {
+    my.services.${service} = {
       host = "127.0.0.1";
       port = 8888;
     };
@@ -27,7 +26,7 @@ in
 
       configureUwsgi = true;
       uwsgiConfig = {
-        http = ":${lib.toString config.my.home-lab.searxng.port}";
+        http = ":${lib.toString config.my.services.searxng.port}";
         socket = "/run/searx/searx.sock";
         chmod-socket = "660";
       };
@@ -52,8 +51,8 @@ in
         };
 
         server = {
-          bind_address = config.my.home-lab.searxng.host;
-          port = config.my.home-lab.searxng.port;
+          bind_address = config.my.services.searxng.host;
+          port = config.my.services.searxng.port;
           secret_key = config.sops.secrets."searxng/key".path;
         };
 

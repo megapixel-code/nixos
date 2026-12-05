@@ -7,13 +7,13 @@
 let
   service = "arr_stack";
   container_name = "arr";
-  home-lab = config.my.home-lab;
-  cfg = home-lab.${service};
+  services = config.my.services;
+  cfg = services.${service};
   networking = config.my.networking;
 
   i2p_httpproxy_available = false;
 
-  services = {
+  services_ports = {
     i2p = 7070;
     qbittorrent = 8080;
   };
@@ -22,22 +22,22 @@ in
   options =
     lib.recursiveUpdate
       {
-        my.home-lab.${service}.enable = lib.mkEnableOption "enable arr stack";
+        my.services.${service}.enable = lib.mkEnableOption "enable arr stack";
       }
       (
         builtins.foldl' (acc: elem: lib.recursiveUpdate acc elem) {
-        } (map (service: my_lib.makeServiceOption service) (lib.attrNames services))
+        } (map (service: my_lib.makeServiceOption service) (lib.attrNames services_ports))
       );
 
   config = lib.mkIf cfg.enable {
-    my.home-lab = lib.mapAttrs (name: port: {
+    my.services = lib.mapAttrs (name: port: {
       enable = true;
       auto-proxy = true;
       prefix = "${name}";
       category = "arr";
       port = port;
       host = "192.168.100.2";
-    }) services;
+    }) services_ports;
 
     networking = {
       nat = {
@@ -57,9 +57,9 @@ in
             "${folder}".isReadOnly = false;
           })
           [
-            home-lab.paths.movies.path
-            home-lab.paths.series.path
-            home-lab.paths.downloads.path
+            services.paths.movies.path
+            services.paths.series.path
+            services.paths.downloads.path
           ]
       );
 
@@ -93,8 +93,8 @@ in
             firewall = {
               enable = true;
               allowedTCPPorts = [
-                services.qbittorrent
-                services.i2p
+                services_ports.qbittorrent
+                services_ports.i2p
                 networking.i2p.port
                 (lib.mkIf i2p_httpproxy_available i2p_httpproxy_port)
               ];
@@ -123,7 +123,7 @@ in
 
                   http = {
                     strictheaders = false;
-                    port = services.i2p;
+                    port = services_ports.i2p;
                     address = "0.0.0.0"; # webinterface available outside container
                   };
                   httpproxy = {
@@ -143,7 +143,7 @@ in
               qbittorrent = {
                 enable = true;
 
-                webuiPort = services.qbittorrent;
+                webuiPort = services_ports.qbittorrent;
                 group = "data";
 
                 serverConfig = {
@@ -158,7 +158,7 @@ in
                         Port = i2p_sam_port;
                         Host = "127.0.0.1";
                       };
-                      DefaultSavePath = home-lab.paths.downloads.path;
+                      DefaultSavePath = services.paths.downloads.path;
                       TempPathEnabled = true;
                       DisableAutoTMMByDefault = false;
                       DisableAutoTMMTriggers = {

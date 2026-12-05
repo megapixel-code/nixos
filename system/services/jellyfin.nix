@@ -7,14 +7,13 @@
 }:
 let
   service = "jellyfin";
-  home-lab = config.my.home-lab;
-  cfg = home-lab.${service};
+  cfg = config.my.services.${service};
 in
 {
   options = my_lib.makeServiceOption service;
 
   config = lib.mkIf cfg.enable {
-    my.home-lab.${service} = {
+    my.services.${service} = {
       host = "127.0.0.1";
       port = 8096;
     };

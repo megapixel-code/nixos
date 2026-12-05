@@ -7,8 +7,8 @@
 }:
 let
   service = "pihole";
-  home-lab = config.my.home-lab;
-  cfg = home-lab.${service};
+  cfg = config.my.services.${service};
+  hl = config.my.home_lab;
 
   dnsproxy_port = 5053;
 
@@ -69,7 +69,7 @@ in
   options = my_lib.makeServiceOption service;
 
   config = lib.mkIf cfg.enable {
-    my.home-lab.${service} = {
+    my.services.${service} = {
       port = 3000;
       host = "127.0.0.1";
     };
@@ -78,7 +78,7 @@ in
       enable = true;
       package = pkgs-stable.pihole-web;
       ports = [ (lib.toString cfg.port) ];
-      hostName = "${cfg.prefix}.${home-lab.baseDomain}";
+      hostName = "${cfg.prefix}.${hl.baseDomain}";
     };
 
     services.pihole-ftl = {
@@ -95,21 +95,21 @@ in
           piholePTR = "HOSTNAME";
           hosts =
             let
-              home-lab_sub_attrs = builtins.filter (value: if value ? enable then value.enable else false) (
-                builtins.attrValues config.my.home-lab
+              services_sub_attrs = builtins.filter (value: if value ? enable then value.enable else false) (
+                builtins.attrValues config.my.services
               );
               all_prefixes = lib.concatLists (
-                map (sub_attrs: if (sub_attrs ? prefix) then [ sub_attrs.prefix ] else [ ]) home-lab_sub_attrs
+                map (sub_attrs: if (sub_attrs ? prefix) then [ sub_attrs.prefix ] else [ ]) services_sub_attrs
               );
             in
             [
               "${config.my.networking.router.ip} router"
               "${config.my.networking.server.ip} server"
-              "${config.my.networking.server.ip} ${home-lab.baseDomain}"
+              "${config.my.networking.server.ip} ${hl.baseDomain}"
             ]
             ++ lib.concatLists (
               map (prefix: [
-                "${config.my.networking.server.ip} ${prefix}.${home-lab.baseDomain}"
+                "${config.my.networking.server.ip} ${prefix}.${hl.baseDomain}"
               ]) all_prefixes
             );
 

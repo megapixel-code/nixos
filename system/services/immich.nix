@@ -7,14 +7,13 @@
 }:
 let
   service = "immich";
-  home-lab = config.my.home-lab;
-  cfg = home-lab.${service};
+  cfg = config.my.services.${service};
 in
 {
   options = my_lib.makeServiceOption service;
 
   config = lib.mkIf cfg.enable {
-    my.home-lab.${service} = {
+    my.services.${service} = {
       port = config.services.immich.port;
       host = config.services.immich.host;
     };

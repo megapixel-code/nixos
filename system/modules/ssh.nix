@@ -15,12 +15,14 @@ in
   config = lib.mkMerge [
     (lib.mkIf (cfg_type == "server") {
       # server config
-      networking.firewall.allowedTCPPorts = lib.mkIf (
-        !(hostName == "router")
-      ) config.services.openssh.ports;
-      networking.firewall.interfaces."${config.my.networking.router.bridge_name}".allowedTCPPorts =
-        lib.mkIf (hostName == "router")
-          config.services.openssh.ports;
+      my.services.fail2ban.enable = true;
+
+      networking.firewall = {
+        allowedTCPPorts = lib.mkIf (hostName != "router") config.services.openssh.ports;
+        interfaces."${config.my.networking.router.bridge_name}".allowedTCPPorts = lib.mkIf (
+          hostName == "router"
+        ) config.services.openssh.ports;
+      };
 
       sops.secrets."ssh/privateKeys/servers" = { };
       services.openssh = {

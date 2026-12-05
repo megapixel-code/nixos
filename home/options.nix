@@ -8,7 +8,7 @@
     my = {
       module_mango.enable = lib.mkEnableOption "enable mangowc";
 
-      module_home_lab.enable = lib.mkEnableOption "enable home-lab";
+      module_home_lab.enable = lib.mkEnableOption "enable services";
       module_router.enable = lib.mkEnableOption "enable router";
 
       module_auto_upgrade.enable = lib.mkEnableOption "enable auto-upgrade";

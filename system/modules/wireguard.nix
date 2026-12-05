@@ -88,11 +88,11 @@ in
       }
 
       (lib.mkIf (config_type == "server") {
-        networking.hosts = lib.mapAttrs' (
-          hostname: attrs: lib.nameValuePair (attrs.ip) [ ("wg-" + hostname) ]
-        ) personal_peers;
-
         networking = {
+          hosts = lib.mapAttrs' (
+            hostname: attrs: lib.nameValuePair (attrs.ip) [ ("wg-" + hostname) ]
+          ) personal_peers;
+
           firewall.allowedUDPPorts = [ cfg.wireguard.port ];
 
           nat = {
@@ -116,6 +116,7 @@ in
               '';
             };
           };
+
         };
       })
     ]

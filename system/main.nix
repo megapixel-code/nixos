@@ -16,7 +16,7 @@
 {
   imports = [
     ./secrets.nix
-    (import-tree ./home-lab)
+    (import-tree ./services)
     (import-tree ./modules)
     (import-tree ./programs)
   ];
