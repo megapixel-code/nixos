@@ -37,6 +37,11 @@ return {
                             cwd = "/etc/nixos/dotfiles/nvim/",
                          } );
                       end, { desc = "Search Neovim" } );
+      vim.keymap.set( "n", "<leader>sN", function()
+                         telescope_builtins.git_files( {
+                            cwd = "/etc/nixos/",
+                         } );
+                      end, { desc = "Search Nixos Config" } );
       vim.keymap.set( "n", "<leader>sp", function()
                          telescope_builtins.find_files( {
                             cwd = vim.fs.joinpath( vim.fn.stdpath( "data" ), "lazy" ),
