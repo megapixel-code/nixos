@@ -11,11 +11,11 @@ let
   cfg = services.${service};
   networking = config.my.networking;
 
-  i2p_httpproxy_available = false;
+  i2p_httpproxy_available = true;
 
   services_ports = {
     i2p = 7070;
-    qbittorrent = 8080;
+    torrent = 8080;
   };
 in
 {
@@ -93,7 +93,7 @@ in
             firewall = {
               enable = true;
               allowedTCPPorts = [
-                services_ports.qbittorrent
+                services_ports.torrent
                 services_ports.i2p
                 networking.i2p.port
                 (lib.mkIf i2p_httpproxy_available i2p_httpproxy_port)
@@ -143,7 +143,7 @@ in
               qbittorrent = {
                 enable = true;
 
-                webuiPort = services_ports.qbittorrent;
+                webuiPort = services_ports.torrent;
                 group = "data";
 
                 serverConfig = {
@@ -151,6 +151,8 @@ in
 
                   BitTorrent = {
                     Session = {
+                      AddTrackersFromURLEnabled = true;
+                      AdditionalTrackersURL = "https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_all_i2p.txt";
                       I2P = {
                         Enabled = true;
                         MixedMode = false;
@@ -165,6 +167,8 @@ in
                         CategorySavePathChanged = false;
                         DefaultSavePathChanged = false;
                       };
+                      MaxActiveTorrents = 1000;
+                      MaxActiveUploads = 1000;
                       Interface = "lo";
                       InterfaceAddress = "127.0.0.1";
                       ProxyPeerConnections = true;
@@ -184,7 +188,10 @@ in
                       Port = i2p_httpproxy_port;
                       AuthEnabled = false;
                       HostnameLookupEnabled = true;
-                      Profiles.BitTorrent = true;
+                      Profiles = {
+                        BitTorrent = true;
+                        RSS = true;
+                      };
                     };
                   };
 
@@ -194,6 +201,10 @@ in
                       Username = "ivan";
                       Password_PBKDF2 = "rkz3LkSVdSmb2GY/5+E2pA==:gZHm+ZlvcaU9LqDjYk6sYiegym0qtwcIpDGKvhMcl1Xkx5QiOfhY8woKrbpyeL25RDNt3McdyvNm7Ggd4oR1Nw==";
                     };
+                  };
+
+                  RSS = {
+                    Session.EnableProcessing = true;
                   };
                 };
               };
