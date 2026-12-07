@@ -21,6 +21,7 @@ in
     services.${service} = {
       enable = true;
       openFirewall = false;
+      group = "data";
       package = pkgs-stable.jellyfin;
     };
   };

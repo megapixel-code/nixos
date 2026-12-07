@@ -124,6 +124,13 @@
           }
         ) cfg.paths;
 
+        users.groups = {
+          data = {
+            name = "data";
+            gid = 6969;
+          };
+        };
+
         sops.secrets."duckdns/token" = { };
         sops.templates."acme.env" = {
           content = ''
