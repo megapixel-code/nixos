@@ -79,6 +79,7 @@ let
       nmap # allows you to test open ports
       gnumake
       cmake
+      gf # c debugger
       curl
       nh
       sops
