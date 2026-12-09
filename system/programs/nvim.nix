@@ -44,7 +44,6 @@
       # language servers
       lua-language-server # lua
       pyrefly # python
-      clang-tools # c cpp
       bash-language-server # bash
       metals # scala
       nil # nix
@@ -64,7 +63,6 @@
       typstyle # typst
       nixfmt # nix
       mbake # make
-      pasfmt # pascal / delphi
       shellcheck # bash
 
       # DAP

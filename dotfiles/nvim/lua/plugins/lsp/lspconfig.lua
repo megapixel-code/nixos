@@ -37,12 +37,6 @@ return {
                   },
                },
             },
-            { -- C, Cpp, ...
-               name = "clangd",
-               args = {
-                  capabilities = capabilities,
-               },
-            },
             { -- Bash, Zsh
                name = "bashls",
                args = {
@@ -99,12 +93,6 @@ return {
             },
             { -- Scala
                name = "metals",
-               args = {
-                  capabilities = capabilities,
-               },
-            },
-            { -- QML
-               name = "qmlls",
                args = {
                   capabilities = capabilities,
                },
