@@ -30,16 +30,19 @@ SK_THEME=(
 )
 
 DIRS=(
-	"$NIXOS_CONFIG_DIR/dotfiles/"
 	"$HOME/documents/"
 	"$HOME/projects/personal/"
 	"$HOME/projects/git/"
+)
+EXTRA_DIRS=(
+	"$NIXOS_CONFIG_DIR"
+	"$HOME"
 )
 
 if [[ $# -eq 1 ]]; then
 	selected=$1
 else
-	selected=$(find "${DIRS[@]}" -maxdepth 1 -mindepth 1 -type d -not -path "*/.*" \
+	selected=$(echo "$(find "${DIRS[@]}" -maxdepth 1 -mindepth 1 -type d -not -path "*/.*")"$'\n'"$(find "${EXTRA_DIRS[@]}" -maxdepth 0 -mindepth 0 -type d)" \
 		| sk "${SK_THEME[@]}")
 fi
 
