@@ -168,7 +168,10 @@ in
                         DefaultSavePathChanged = false;
                       };
                       MaxActiveTorrents = 1000;
+                      MaxActiveDownloads = 5;
                       MaxActiveUploads = 1000;
+                      MaxUploads = 50;
+                      MaxUploadsPerTorrent = 5;
                       Interface = "lo";
                       InterfaceAddress = "127.0.0.1";
                       ProxyPeerConnections = true;
