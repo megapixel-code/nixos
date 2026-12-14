@@ -37,11 +37,11 @@ return {
       },
       sections = {
          lualine_a = { "mode" },
-         lualine_b = {},
-         lualine_c = { "branch", "diff", "diagnostics" },
-         lualine_x = { "filename", "filetype" },
-         lualine_y = {},
-         lualine_z = { "progress" },
+         lualine_b = { "branch", "diff" },
+         lualine_c = { "filename", "diagnostics" },
+         lualine_x = { "encoding", "filetype" },
+         lualine_y = { "progress" },
+         lualine_z = { "location" },
       },
       inactive_sections = {
          lualine_a = {},
