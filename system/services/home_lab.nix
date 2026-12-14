@@ -47,6 +47,12 @@
             enable = true;
           };
 
+          firefly = {
+            enable = true;
+            auto-proxy = true;
+            prefix = "finances";
+            category = "services";
+          };
           nextcloud = {
             enable = true;
             auto-proxy = false;
