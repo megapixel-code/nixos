@@ -35,67 +35,70 @@
     in
     lib.mkMerge [
       {
-        my.home_lab = {
-          enable = config.home-manager.users.${user}.my.module_home_lab.enable;
-          baseDomain = "ivanchtp.duckdns.org";
+        my = {
+          home_lab = {
+            enable = config.home-manager.users.${user}.my.module_home_lab.enable;
+            baseDomain = "ivanchtp.duckdns.org";
+          };
+          services = {
+            torrent_stack = {
+              enable = hl.enable;
+            };
+
+            firefly = {
+              enable = hl.enable;
+              auto-proxy = true;
+              prefix = "finances";
+              category = "services";
+            };
+            nextcloud = {
+              enable = hl.enable;
+              auto-proxy = false;
+              prefix = "cloud";
+              category = "services";
+            };
+            vaultwarden = {
+              enable = hl.enable;
+              auto-proxy = true;
+              prefix = "password";
+              category = "services";
+            };
+            wakapi = {
+              enable = hl.enable;
+              auto-proxy = true;
+              prefix = "code";
+              category = "services";
+            };
+            immich = {
+              enable = hl.enable;
+              auto-proxy = true;
+              prefix = "pictures";
+              category = "media";
+            };
+            jellyfin = {
+              enable = hl.enable;
+              auto-proxy = true;
+              prefix = "movies";
+              category = "media";
+            };
+            searxng = {
+              enable = hl.enable;
+              auto-proxy = true;
+              prefix = "search";
+              category = "search";
+            };
+            pihole = {
+              enable = hl.enable;
+              auto-proxy = true;
+              prefix = "dns";
+              category = "search";
+            };
+          };
         };
       }
 
       (lib.mkIf hl.enable {
         my.services = {
-          torrent_stack = {
-            enable = true;
-          };
-
-          firefly = {
-            enable = true;
-            auto-proxy = true;
-            prefix = "finances";
-            category = "services";
-          };
-          nextcloud = {
-            enable = true;
-            auto-proxy = false;
-            prefix = "cloud";
-            category = "services";
-          };
-          vaultwarden = {
-            enable = true;
-            auto-proxy = true;
-            prefix = "password";
-            category = "services";
-          };
-          wakapi = {
-            enable = true;
-            auto-proxy = true;
-            prefix = "code";
-            category = "services";
-          };
-          immich = {
-            enable = true;
-            auto-proxy = true;
-            prefix = "pictures";
-            category = "media";
-          };
-          jellyfin = {
-            enable = true;
-            auto-proxy = true;
-            prefix = "movies";
-            category = "media";
-          };
-          searxng = {
-            enable = true;
-            auto-proxy = true;
-            prefix = "search";
-            category = "search";
-          };
-          pihole = {
-            enable = true;
-            auto-proxy = true;
-            prefix = "dns";
-            category = "search";
-          };
-
           paths =
             let
               base_dir = "/data";
