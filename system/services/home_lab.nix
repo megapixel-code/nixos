@@ -65,6 +65,12 @@
             prefix = "password";
             category = "services";
           };
+          wakapi = {
+            enable = true;
+            auto-proxy = true;
+            prefix = "code";
+            category = "services";
+          };
           immich = {
             enable = true;
             auto-proxy = true;
