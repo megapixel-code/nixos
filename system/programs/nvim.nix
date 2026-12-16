@@ -82,32 +82,30 @@
       WAKATIME_HOME = "$XDG_DATA_HOME/wakatime";
     };
 
-    sops.secrets."wakapi/key" = { }; # TODO: maybe shared secrets with all computers ?
-    sops.templates.".wakapi.cfg" = {
-      # https://github.com/wakatime/wakatime-cli/blob/develop/USAGE.md#ini-config-file
-      content = ''
-        [settings]
-        debug = false
-        api_url = https://${config.my.services.wakapi.prefix}.${config.my.home_lab.baseDomain}/api
-        api_key = ${config.sops.placeholder."wakapi/key"}
-        hide_file_names = false
-        hide_project_names = false
-        hide_branch_names = false
-        hide_dependencies = false
-        hide_project_folder = false
-        offline = true
-        hostname = ${hostName}
-      '';
-      owner = "${user}";
-      group = "wheel";
-    };
     systemd.tmpfiles.rules =
       let
         # TODO: stop using home-manager, migrate to using this:
         # maybe create lib function for this / or option
         target = "/home/${user}/.local/share/wakatime/.wakatime.cfg"; # TODO: use xdg variables
-        origin = config.sops.templates.".wakapi.cfg".path;
+        origin = (
+          pkgs.writeText ".wakatime.cfg" ''
+            [settings]
+            debug = false
+            api_url = https://${config.my.services.wakapi.prefix}.${config.my.home_lab.baseDomain}/api
+            api_key = 9ca6f6c0-ed2b-40e1-91cb-30c108e3d727
+            hide_file_names = false
+            hide_project_names = false
+            hide_branch_names = false
+            hide_dependencies = false
+            hide_project_folder = false
+            offline = true
+            hostname = ${hostName}
+          ''
+        );
       in
-      [ "L+ ${target} 770 ${user} wheel - ${origin}" ];
+      [
+        "d ${dirOf target} 770 ${user} wheel - -"
+        "L+ ${target} 770 ${user} wheel - ${origin}"
+      ];
   };
 }
