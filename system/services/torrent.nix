@@ -153,6 +153,7 @@ in
                     Session = {
                       AddTrackersFromURLEnabled = true;
                       AdditionalTrackersURL = "https://cdn.jsdelivr.net/gh/ngosang/trackerslist@master/trackers_all_i2p.txt";
+                      AnnounceToAllTrackers = true;
                       I2P = {
                         Enabled = true;
                         MixedMode = false;
@@ -172,6 +173,7 @@ in
                       MaxActiveUploads = 1000;
                       MaxUploads = 50;
                       MaxUploadsPerTorrent = 5;
+                      SeedChokingAlgorithm = "AntiLeech";
                       Interface = "lo";
                       InterfaceAddress = "127.0.0.1";
                       ProxyPeerConnections = true;
