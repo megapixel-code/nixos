@@ -11,6 +11,7 @@ return {
             "glsl", -- opengl shading language
 
             "cpp",
+            "c_sharp",
             "rust",
             "python",
             "java",
