@@ -11,6 +11,7 @@ return {
          ["true"] = "false",
          ["always"] = "never",
          ["yes"] = "no",
+         ["on"] = "off",
       },
       remove_default_inverses = true,
       remove_default_keybinds = true,
