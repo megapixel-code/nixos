@@ -82,10 +82,8 @@
       WAKATIME_HOME = "$XDG_DATA_HOME/wakatime";
     };
 
-    systemd.tmpfiles.rules =
-      let
-        # TODO: stop using home-manager, migrate to using this:
-        # maybe create lib function for this / or option
+    my.paths = [
+      {
         target = "/home/${user}/.local/share/wakatime/.wakatime.cfg"; # TODO: use xdg variables
         origin = (
           pkgs.writeText ".wakatime.cfg" ''
@@ -102,10 +100,7 @@
             hostname = ${hostName}
           ''
         );
-      in
-      [
-        "d ${dirOf target} 770 ${user} wheel - -"
-        "L+ ${target} 770 ${user} wheel - ${origin}"
-      ];
+      }
+    ];
   };
 }
