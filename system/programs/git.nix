@@ -1,11 +1,11 @@
 {
-  config,
+  user,
   ...
 }:
 {
   programs.git = {
     enable = true;
-    settings = {
+    config = {
       user.name = "megapixel-code";
       user.email = "chainemegapixel@gmail.com";
       init.defaultBranch = "main";
@@ -14,6 +14,7 @@
   };
 
   sops.secrets."git/github-credentials" = {
-    path = "${config.xdg.configHome}/git/credentials";
+    path = "/home/${user}/.config/git/credentials"; # TODO: add xdg paths
+    owner = user;
   };
 }
