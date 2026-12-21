@@ -82,7 +82,7 @@
       WAKATIME_HOME = "$XDG_DATA_HOME/wakatime";
     };
 
-    my.paths = [
+    my.symlinks = [
       {
         target = "/home/${user}/.local/share/wakatime/.wakatime.cfg"; # TODO: use xdg variables
         origin = (

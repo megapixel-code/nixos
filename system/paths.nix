@@ -7,7 +7,7 @@
 {
   options =
     let
-      pathOpt = { ... }: {
+      opts = { ... }: {
         options = {
           target = lib.mkOption {
             type = lib.types.path;
@@ -16,6 +16,11 @@
           origin = lib.mkOption {
             type = lib.types.path;
             default = null;
+          };
+          force = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "will remove and replace the file/folder if the it does not match the rule";
           };
           create_parent_dir = lib.mkOption {
             type = lib.types.bool;
@@ -37,19 +42,37 @@
       };
     in
     {
-      my.paths = lib.mkOption {
+      my.symlinks = lib.mkOption {
         default = [ ];
-        type = lib.types.listOf (lib.types.submodule pathOpt);
+        type = lib.types.listOf (lib.types.submodule opts);
       };
     };
 
   config = {
-
-    systemd.tmpfiles.rules = lib.concatLists (
-      map (path_opt: [
-        (lib.mkIf path_opt.create_parent_dir "d ${dirOf path_opt.target} 770 ${path_opt.user} ${path_opt.group} - -")
-        "L+ ${path_opt.target} ${path_opt.permissions} ${path_opt.user} ${path_opt.group} - ${path_opt.origin}"
-      ]) config.my.paths
-    );
+    # NOTE: use "journalctl -u systemd-tmpfiles-resetup.service"
+    systemd.tmpfiles.settings =
+      let
+        one_symlink = opts: num: {
+          "${toString num}-paths" = lib.mkMerge [
+            (lib.mkIf opts.create_parent_dir {
+              ${dirOf opts.target}."d${lib.optionalString opts.force "="}" = {
+                user = opts.user;
+                group = opts.group;
+                mode = "770";
+              };
+            })
+            {
+              ${opts.target}."L+${lib.optionalString opts.force "="}" = {
+                user = opts.user;
+                group = opts.group;
+                mode = opts.permissions;
+                argument = toString opts.origin;
+              };
+            }
+          ];
+        };
+        numbers = (lib.imap0 (i: v: i) config.my.symlinks);
+      in
+      lib.mkMerge (map (n: one_symlink (builtins.elemAt config.my.symlinks n) n) numbers);
   };
 }
