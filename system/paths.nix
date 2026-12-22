@@ -1,7 +1,9 @@
 {
   lib,
+  pkgs,
   user,
   config,
+  import-tree,
   ...
 }:
 {
@@ -74,5 +76,55 @@
         numbers = (lib.imap0 (i: v: i) config.my.symlinks);
       in
       lib.mkMerge (map (n: one_symlink (builtins.elemAt config.my.symlinks n) n) numbers);
+
+    # TODO: is it in the right file ?
+    systemd.user.services."symlink_dotfiles" =
+      let
+        dotfiles_path = ../dotfiles;
+
+        depth = path: builtins.length (lib.lists.flatten (builtins.split "/" (toString path))) - 1;
+        relative_depth = me: other: (depth me) - (depth other);
+
+        all_paths = import-tree (i: i.leaves) (i: i.initFilter (x: true)) dotfiles_path;
+        all_unique_dirs = lib.unique (map (path: dirOf path) all_paths);
+        all_dotfiles_paths = lib.filter (path: (relative_depth path dotfiles_path) == 1) all_unique_dirs;
+      in
+      {
+        enable = true;
+        # TODO: find a way to run it only on script change (right now it restart at every rebuild)
+        #       see NOTE bellow
+        # TODO: maybe do the same to check if files in desktop_dir changed
+        wantedBy = [ "nixos-activation.service" ];
+        restartTriggers = [ "nixos-activation.service" ];
+        serviceConfig = {
+          ExecStart =
+            let
+              symlink = pkgs.writeShellApplication {
+                name = "symlink";
+                runtimeInputs = with pkgs; [ stow ];
+                # NOTE: having dotfile_path being computed is important to update
+                #       every time we change files in dotfiles
+                text = ''
+                  # will update the following dotfile paths:
+                  ${lib.concatStringsSep "\n" (
+                    map (dotfile_path: "# ${baseNameOf dotfile_path} -> ${dotfile_path}") all_dotfiles_paths
+                  )}
+
+                  config_dir="$XDG_CONFIG_HOME"
+                  desktop_dir="$XDG_DATA_HOME/applications"
+
+                  mkdir -p "$config_dir" "$desktop_dir"
+
+                  stow --dir="$NIXOS_CONFIG_DIR" --target="$config_dir" -S dotfiles
+
+                  rm -f "$desktop_dir"/*.desktop
+                  ln -sfn "$HOME"/desktop/*.desktop "$desktop_dir"
+                '';
+              };
+            in
+            lib.getExe symlink;
+          Type = "oneshot";
+        };
+      };
   };
 }

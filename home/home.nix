@@ -20,15 +20,6 @@
   home = {
     username = "${user}";
     homeDirectory = "/home/${user}";
-
-    packages = with pkgs; [
-      stow # NOTE: needed for symlink script
-    ];
-    activation = {
-      symlink = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        "$NIXOS_CONFIG_DIR"/dotfiles/scripts/symlink
-      '';
-    };
   };
 
   # This value determines the home Manager release that your

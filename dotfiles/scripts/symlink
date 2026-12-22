@@ -1,9 +1,0 @@
-config_dir="$XDG_CONFIG_HOME"
-desktop_dir="$XDG_DATA_HOME/applications"
-
-mkdir -p "$config_dir" "$desktop_dir"
-
-stow --dir="$NIXOS_CONFIG_DIR" --target="$config_dir" -S dotfiles
-
-rm -f "$desktop_dir"/*.desktop
-ln -sfn "$HOME"/desktop/*.desktop "$desktop_dir"
