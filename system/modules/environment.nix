@@ -12,6 +12,7 @@
     };
 
     # TODO: maybe split this into a file named xdg_base_directory.nix ?
+    # TODO: xdg
     sessionVariables = {
       ### follow XDG base dir specification https://wiki.archlinux.org/title/XDG_Base_Directory
 
@@ -28,7 +29,8 @@
       # partialy suported
       CARGO_HOME = "$XDG_CACHE_HOME/cargo";
       CUDA_CACHE_PATH = "$XDG_CACHE_HOME/nv";
-      GNUPGHOME = "$XDG_DATA_HOME/gnupg"; # NOTE: look in gnupg.nix
+      # TODO: GNUPGHOME change to xdg_data_home
+      GNUPGHOME = "/home/ivan/.local/share/gnupg"; # NOTE: look in gnupg.nix
       HISTFILE = "$XDG_STATE_HOME/bash/history";
       NPM_CONFIG_USERCONFIG = "$XDG_CONFIG_HOME/npm/npmrc"; # NOTE: look in xdg-desktop.nix
       PASSWORD_STORE_DIR = "$XDG_DATA_HOME/pass";
