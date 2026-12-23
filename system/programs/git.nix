@@ -10,6 +10,14 @@
       user.email = "chainemegapixel@gmail.com";
       init.defaultBranch = "main";
       credential.helper = "store";
+      alias = {
+        co = "checkout";
+        br = "branch";
+        ci = "commit";
+        st = "status";
+        pr = "pull --rebase";
+        pf = "push --force-with-lease";
+      };
     };
   };
 
