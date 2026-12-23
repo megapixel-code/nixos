@@ -4,12 +4,6 @@
 }:
 {
   environment = {
-    pathsToLink = [
-      # important, needed to use xdg.portal.enable
-      "/share/xdg-desktop-portal"
-      "/share/applications"
-    ];
-
     shellAliases = {
       # removes base aliases added by nix
       l = null;
