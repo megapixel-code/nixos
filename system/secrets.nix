@@ -16,6 +16,6 @@
       ."${hostName}";
 
     defaultSopsFormat = "yaml";
-    age.keyFile = "${config.home-manager.users.${user}.xdg.configHome}/sops/age/keys.txt";
+    age.keyFile = "${config.home-manager.users.${user}.xdg.configHome}/sops/age/keys.txt"; # TODO: xdg
   };
 }
