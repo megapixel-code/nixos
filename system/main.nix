@@ -16,7 +16,7 @@
 {
   imports = [
     ./secrets.nix
-    ./paths.nix
+    ./symlinks.nix
     (import-tree ./services)
     (import-tree ./modules)
     (import-tree ./programs)

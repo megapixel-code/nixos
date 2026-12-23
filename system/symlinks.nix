@@ -77,7 +77,6 @@
       in
       lib.mkMerge (map (n: one_symlink (builtins.elemAt config.my.symlinks n) n) numbers);
 
-    # TODO: is it in the right file ?
     systemd.user.services."symlink_dotfiles" =
       let
         dotfiles_path = ../dotfiles;
