@@ -11,6 +11,7 @@
       ll = null;
     };
 
+    # TODO: maybe split this into a file named xdg_base_directory.nix ?
     sessionVariables = {
       ### follow XDG base dir specification https://wiki.archlinux.org/title/XDG_Base_Directory
 
@@ -24,30 +25,23 @@
       XDG_PICTURES_DIR = "$HOME/pictures";
       XDG_DOWNLOAD_DIR = "$HOME/downloads";
 
-      HISTFILE = "$XDG_STATE_HOME/bash/history";
-      CC = "${pkgs.clang}/bin/clang";
-      NIXOS_OZONE_WL = "1"; # hint electrons apps to use wayland
-
       # partialy suported
       CARGO_HOME = "$XDG_CACHE_HOME/cargo";
-      _JAVA_OPTIONS = "-Djava.util.prefs.userRoot=$XDG_CONFIG_HOME/java"; # FIXME: not working
-      RUSTUP_HOME = "$XDG_DATA_HOME/rustup";
-      NPM_CONFIG_USERCONFIG = "$XDG_CONFIG_HOME/npm/npmrc"; # NOTE: look in xdg-desktop.nix
-      XCOMPOSEFILE = "$XDG_CONFIG_HOME/X11/xcompose";
-      XCOMPOSECACHE = "$XDG_CONFIG_HOME/X11/xcompose";
-      GNUPGHOME = "$XDG_DATA_HOME/gnupg"; # NOTE: look in gnupg.nix
-      PASSWORD_STORE_DIR = "$XDG_DATA_HOME/pass";
-      WGETRC = "$XDG_CONFIG_HOME/wgetrc"; # NOTE: look in xdg-desktop.nix
       CUDA_CACHE_PATH = "$XDG_CACHE_HOME/nv";
+      GNUPGHOME = "$XDG_DATA_HOME/gnupg"; # NOTE: look in gnupg.nix
+      HISTFILE = "$XDG_STATE_HOME/bash/history";
+      NPM_CONFIG_USERCONFIG = "$XDG_CONFIG_HOME/npm/npmrc"; # NOTE: look in xdg-desktop.nix
+      PASSWORD_STORE_DIR = "$XDG_DATA_HOME/pass";
+      RUSTUP_HOME = "$XDG_DATA_HOME/rustup";
       W3M_DIR = "$XDG_STATE_HOME/w3m";
+      WGETRC = "$XDG_CONFIG_HOME/wgetrc"; # NOTE: look in xdg-desktop.nix
+      XCOMPOSECACHE = "$XDG_CONFIG_HOME/X11/xcompose";
+      XCOMPOSEFILE = "$XDG_CONFIG_HOME/X11/xcompose";
+      _JAVA_OPTIONS = "-Djava.util.prefs.userRoot=$XDG_CONFIG_HOME/java"; # FIXME: not working
 
       GRIM_DEFAULT_DIR = "$HOME/pictures/screenshoots"; # NOTE: look in home.nix > activation
-    };
-
-    variables = {
-      EDITOR = "nvim";
-      BROWSER = "librewolf";
-      # TERM = "screen-256color";
+      CC = "${pkgs.clang}/bin/clang";
+      NIXOS_OZONE_WL = "1"; # hint electrons apps to use wayland
     };
   };
 }

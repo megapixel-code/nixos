@@ -15,22 +15,6 @@
   };
 
   config = lib.mkIf config.home-manager.users.${user}.my.pkgs.utilities.system.enable {
-    environment.systemPackages =
-      let
-        extraWrapperArgs = [
-          "--suffix"
-          "PATH"
-          ":"
-          (lib.makeBinPath config.nvim.extraPackages)
-        ];
-      in
-      [
-        (pkgs.wrapNeovimUnstable pkgs.neovim-unwrapped {
-          wrapperArgs = extraWrapperArgs;
-          wrapRc = false;
-        })
-      ];
-
     nvim.extraPackages = with pkgs; [
       git
       gnumake
@@ -77,6 +61,27 @@
       tree-sitter # tree-sitter
       rustc # parinfer
     ];
+
+    environment.systemPackages =
+      let
+        extraWrapperArgs = [
+          "--suffix"
+          "PATH"
+          ":"
+          (lib.makeBinPath config.nvim.extraPackages)
+        ];
+      in
+      [
+        (pkgs.wrapNeovimUnstable pkgs.neovim-unwrapped {
+          wrapperArgs = extraWrapperArgs;
+          wrapRc = false;
+        })
+      ];
+
+    environment.variables = {
+      VISUAL = "nvim";
+      EDITOR = "nvim";
+    };
 
     environment.sessionVariables = {
       WAKATIME_HOME = "$XDG_DATA_HOME/wakatime";

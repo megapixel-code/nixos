@@ -7,8 +7,13 @@
 }:
 {
   config = lib.mkIf config.home-manager.users.${user}.my.pkgs.apps.enable {
-    environment.sessionVariables = {
-      MOZ_ENABLE_WAYLAND = "1"; # tell mozilla you are on wayland
+    environment = {
+      sessionVariables = {
+        MOZ_ENABLE_WAYLAND = "1"; # tell mozilla you are on wayland
+      };
+      variables = {
+        BROWSER = "librewolf";
+      };
     };
 
     programs.firefox = {
