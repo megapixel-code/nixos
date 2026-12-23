@@ -40,8 +40,6 @@
       bind '"' split-window -c "#{pane_current_path}"
       bind % split-window -h -c "#{pane_current_path}"
 
-      bind S swap-pane
-      bind P join-pane
       bind y run "tmux neww -c '#{pane_current_path}' yazi"
       bind E show-environment -g # show environment vars
       bind f run "tmux neww $XDG_CONFIG_HOME/scripts/tmux-session-dispensary"
@@ -85,6 +83,8 @@
 
       set -g @tilish-default 'main-vertical'
       set -g @tilish-createauto 'off' # prevent auto-creation of windows
+
+      run-shell ${pkgs.tmuxPlugins.tilish}/share/tmux-plugins/tilish/tilish.tmux
     '';
   };
 }
