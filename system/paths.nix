@@ -99,6 +99,7 @@
         serviceConfig = {
           ExecStart =
             let
+              paths = config.my.paths;
               symlink = pkgs.writeShellApplication {
                 name = "symlink";
                 runtimeInputs = with pkgs; [ stow ];
@@ -110,15 +111,15 @@
                     map (dotfile_path: "# ${baseNameOf dotfile_path} -> ${dotfile_path}") all_dotfiles_paths
                   )}
 
-                  config_dir="$XDG_CONFIG_HOME"
-                  desktop_dir="$XDG_DATA_HOME/applications"
+                  config_dir="${paths.xdg.config_home}"
+                  desktop_dir="${paths.xdg.data_home}/applications"
 
                   mkdir -p "$config_dir" "$desktop_dir"
 
-                  stow --dir="$NIXOS_CONFIG_DIR" --target="$config_dir" -S dotfiles
+                  stow --dir="${paths.nixos_config_dir}" --target="$config_dir" -S dotfiles
 
                   rm -f "$desktop_dir"/*.desktop
-                  ln -sfn "$HOME"/desktop/*.desktop "$desktop_dir"
+                  ln -sfn ${paths.home}/desktop/*.desktop "$desktop_dir"
                 '';
               };
             in

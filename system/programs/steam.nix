@@ -11,7 +11,7 @@
       enable = true;
       package = pkgs.steam.override {
         extraEnv = {
-          HOME = "${config.home-manager.users.${user}.xdg.dataHome}/Steam"; # TODO: xdg
+          HOME = "${config.my.paths.xdg.data_home}/Steam";
         };
       };
       # extest.enable = true;

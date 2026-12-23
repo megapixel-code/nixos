@@ -83,13 +83,9 @@
       EDITOR = "nvim";
     };
 
-    environment.sessionVariables = {
-      WAKATIME_HOME = "$XDG_DATA_HOME/wakatime";
-    };
-
     my.symlinks = [
       {
-        target = "/home/${user}/.local/share/wakatime/.wakatime.cfg"; # TODO: use xdg variables
+        target = "${config.environment.sessionVariables.WAKATIME_HOME}/.wakatime.cfg";
         origin = (
           pkgs.writeText ".wakatime.cfg" ''
             [settings]

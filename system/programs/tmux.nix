@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   hostName,
@@ -42,7 +43,7 @@
 
       bind y run "tmux neww -c '#{pane_current_path}' yazi"
       bind E show-environment -g # show environment vars
-      bind f run "tmux neww $XDG_CONFIG_HOME/scripts/tmux-session-dispensary"
+      bind f run "tmux neww ${config.my.paths.xdg.config_home}/scripts/tmux-session-dispensary"
       bind H run "~/.config/scripts/tmux-session-dispensary $HOME"
       bind D run "~/.config/scripts/tmux-session-dispensary /etc/nixos/dotfiles/"
       bind N run "~/.config/scripts/tmux-session-dispensary /etc/nixos/"

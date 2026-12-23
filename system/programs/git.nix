@@ -1,4 +1,5 @@
 {
+  config,
   user,
   ...
 }:
@@ -22,7 +23,7 @@
   };
 
   sops.secrets."git/github-credentials" = {
-    path = "/home/${user}/.config/git/credentials"; # TODO: add xdg paths
+    path = "${config.my.paths.xdg.config_home}/git/credentials";
     owner = user;
   };
 }
