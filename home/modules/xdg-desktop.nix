@@ -4,14 +4,8 @@
   ...
 }:
 {
-  nix.settings = {
-    # makes nix follow xdg base dir specification
-    use-xdg-base-directories = true;
-  };
-
   xdg = {
     enable = true; # enable setting up xdg environment variables
-    # environment variables directories
     cacheHome = "${config.home.homeDirectory}/.cache";
     configHome = "${config.home.homeDirectory}/.config";
     dataHome = "${config.home.homeDirectory}/.local/share";
@@ -30,29 +24,6 @@
       templates = "${config.home.homeDirectory}/templates";
       videos = "${config.home.homeDirectory}/videos";
       projects = "${config.home.homeDirectory}/projects";
-    };
-
-    # -- [[ Files inside cache/config/data/state ]] --
-    cacheFile = {
-    };
-    configFile = {
-      # [xdg-base-directory specification]
-      "npm/npmrc" = {
-        force = true;
-        text = ''
-          prefix=''${XDG_DATA_HOME}/npm
-          cache=''${XDG_CACHE_HOME}/npm
-          init-module=''${XDG_CONFIG_HOME}/npm/config/npm-init.js
-          logs-dir=''${XDG_STATE_HOME}/npm/logs
-        '';
-      };
-
-      "wgetrc" = {
-        force = true;
-        text = ''
-          hsts-file = ${config.xdg.dataHome}/wget-hsts
-        '';
-      };
     };
   };
 }
