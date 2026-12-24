@@ -21,7 +21,7 @@
           };
           force = lib.mkOption {
             type = lib.types.bool;
-            default = false;
+            default = true;
             description = "will remove and replace the file/folder if the it does not match the rule";
           };
           create_parent_dir = lib.mkOption {
@@ -79,7 +79,7 @@
 
     systemd.user.services."symlink_dotfiles" =
       let
-        dotfiles_path = ../dotfiles;
+        dotfiles_path = ../../dotfiles;
 
         depth = path: builtins.length (lib.lists.flatten (builtins.split "/" (toString path))) - 1;
         relative_depth = me: other: (depth me) - (depth other);
