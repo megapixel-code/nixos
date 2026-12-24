@@ -1,6 +1,7 @@
 {
   lib,
   hostName,
+  allHostNames,
   ...
 }:
 {
@@ -80,6 +81,21 @@
       select = hostnames: (lib.any (x: x == hostName) hostnames);
     in
     {
+      assertions = [
+        {
+          assertion = lib.allUnique all;
+          message = "variable 'all' should be unique: got [ \"${lib.concatStringsSep "\" \"" all}\" ]";
+        }
+        {
+          assertion =
+            let
+              exist = hostname: (lib.any (x: x == hostname) allHostNames);
+            in
+            lib.foldl' (acc: elem: (exist elem) && acc) true all;
+          message = "all should only contain existing hostnames";
+        }
+      ];
+
       my = {
         module_mango.enable = select main;
 

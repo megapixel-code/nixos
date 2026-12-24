@@ -58,13 +58,13 @@
       nixosConfigurations =
         let
           inherit (nixpkgs) lib; # dont use "nixpkgs.lib", just use "lib"
-          hostNames = allPersonalHostNames ++ allServerHostNames;
+          allHostNames = allPersonalHostNames ++ allServerHostNames;
           sharedModules = [
             ./system/main.nix
             sops-nix.nixosModules.sops
           ];
         in
-        lib.pipe hostNames [
+        lib.pipe allHostNames [
           (map (
             hostName:
             lib.nameValuePair hostName (
@@ -74,6 +74,7 @@
                   inherit my_lib;
                   inherit user;
                   inherit hostName;
+                  inherit allHostNames;
                   inherit allServerHostNames;
                   inherit allPersonalHostNames;
                   inherit import-tree;
