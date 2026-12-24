@@ -18,6 +18,7 @@
         st = "status";
         pr = "pull --rebase";
         pf = "push --force-with-lease";
+        rb = "rebase --interactive";
       };
     };
   };
