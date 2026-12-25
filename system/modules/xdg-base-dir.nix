@@ -2,56 +2,92 @@
   config,
   lib,
   pkgs,
+  user,
   ...
 }:
-{
-  options = {
-    my.paths = {
-      home = lib.mkOption {
-        type = lib.types.path;
-        default = "/home/ivan";
-      };
-      nixos_config_dir = lib.mkOption {
-        type = lib.types.path;
-        default = "/etc/nixos";
-      };
+let
+  paths = config.my.paths;
 
-      xdg = {
-        config_dir = lib.mkOption {
+  # NOTE: https://gitlab.freedesktop.org/xdg/xdg-user-dirs/blob/master/man/user-dirs.dirs.xml
+  user_dirs = {
+    DESKTOP = "desktop";
+    DOCUMENTS = "documents";
+    DOWNLOAD = "downloads";
+    MUSIC = "music";
+    PICTURES = "pictures";
+    PROJECTS = "projects";
+    PUBLICSHARE = "public";
+    TEMPLATES = "templates";
+    VIDEOS = "videos";
+  };
+in
+{
+  options =
+    let
+      mkPathOpt =
+        default:
+        lib.mkOption {
           type = lib.types.path;
-          default = "/etc/xdg";
+          default = default;
         };
-        config_home = lib.mkOption {
-          type = lib.types.path;
-          default = "${config.my.paths.home}/.config";
-        };
-        cache_home = lib.mkOption {
-          type = lib.types.path;
-          default = "${config.my.paths.home}/.cache";
-        };
-        data_home = lib.mkOption {
-          type = lib.types.path;
-          default = "${config.my.paths.home}/.local/share";
-        };
-        state_home = lib.mkOption {
-          type = lib.types.path;
-          default = "${config.my.paths.home}/.local/state";
-        };
-        pictures_dir = lib.mkOption {
-          type = lib.types.path;
-          default = "${config.my.paths.home}/pictures";
-        };
-        download_dir = lib.mkOption {
-          type = lib.types.path;
-          default = "${config.my.paths.home}/downloads";
-        };
+    in
+    {
+      my.paths = {
+        home = mkPathOpt "/home/ivan";
+        nixos_config_dir = mkPathOpt "/etc/nixos";
+
+        xdg =
+          let
+            one_xdg_opt = name: { "${name}_dir" = mkPathOpt "${paths.home}/${name}"; };
+          in
+          {
+            config_dir = mkPathOpt "/etc/xdg";
+            config_home = mkPathOpt "${paths.home}/.config";
+            cache_home = mkPathOpt "${paths.home}/.cache";
+            data_home = mkPathOpt "${paths.home}/.local/share";
+            state_home = mkPathOpt "${paths.home}/.local/state";
+          }
+          // lib.foldl (acc: elem: (one_xdg_opt elem) // acc) { } (lib.attrValues user_dirs);
       };
     };
-  };
-  config =
-    let
-      paths = config.my.paths;
-    in
+
+  config = lib.mkMerge [
+    {
+      environment.systemPackages = with pkgs; [ xdg-user-dirs ];
+      my.symlinks = [
+        {
+          target = "${paths.xdg.config_home}/user-dirs.dirs";
+          origin = pkgs.writeText "user-dirs.dirs" (
+            lib.concatStringsSep "\n" (
+              lib.mapAttrsToList (
+                name: value: ''XDG_${name}_DIR="${config.my.paths.xdg."${value}_dir"}"''
+              ) user_dirs
+            )
+          );
+        }
+        {
+          target = "${paths.xdg.config_home}/user-dirs.conf";
+          origin = pkgs.writeText "user-dirs.conf" "enabled=False"; # prevent xdg-user-dirs update to change values
+        }
+      ];
+
+      environment.sessionVariables = lib.mapAttrs' (
+        name: value: lib.nameValuePair "XDG_${name}_DIR" config.my.paths.xdg."${value}_dir"
+      ) user_dirs;
+
+      my.dirs =
+        let
+          one_dir = name: {
+            target = config.my.paths.xdg."${name}_dir";
+            force = true;
+            user = user;
+            group = "users";
+            permissions = "755";
+          };
+        in
+        lib.mapAttrsToList (name: value: one_dir value) user_dirs;
+    }
+
     {
       # follow XDG base dir specification https://wiki.archlinux.org/title/XDG_Base_Directory
       environment.sessionVariables = {
@@ -60,8 +96,6 @@
         XDG_CACHE_HOME = "${paths.xdg.cache_home}";
         XDG_DATA_HOME = "${paths.xdg.data_home}";
         XDG_STATE_HOME = "${paths.xdg.state_home}";
-        XDG_PICTURES_DIR = "${paths.xdg.pictures_dir}";
-        XDG_DOWNLOAD_DIR = "${paths.xdg.download_dir}";
 
         # partialy suported
         CARGO_HOME = "${paths.xdg.cache_home}/cargo";
@@ -96,7 +130,10 @@
           '';
         }
       ];
+    }
 
+    {
       nix.settings.use-xdg-base-directories = true;
-    };
+    }
+  ];
 }
