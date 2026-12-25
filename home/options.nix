@@ -91,7 +91,7 @@
             let
               exist = hostname: (lib.any (x: x == hostname) allHostNames);
             in
-            lib.foldl' (acc: elem: (exist elem) && acc) true all;
+            lib.foldl (acc: elem: (exist elem) && acc) true all;
           message = "all should only contain existing hostnames";
         }
       ];

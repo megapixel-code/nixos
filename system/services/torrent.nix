@@ -25,7 +25,7 @@ in
         my.services.${service}.enable = lib.mkEnableOption "enable torrent stack";
       }
       (
-        builtins.foldl' (acc: elem: lib.recursiveUpdate acc elem) {
+        lib.foldl (acc: elem: lib.recursiveUpdate acc elem) {
         } (map (service: my_lib.makeServiceOption service) (lib.attrNames services_ports))
       );
 
