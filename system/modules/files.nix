@@ -9,44 +9,55 @@
 {
   options =
     let
-      opts = { ... }: {
+      common_opts = {
+        target = lib.mkOption {
+          type = lib.types.path;
+          default = null;
+        };
+        force = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "will remove and replace the file/folder if the it does not match the rule";
+        };
+        user = lib.mkOption {
+          type = lib.types.str;
+          default = user;
+        };
+        group = lib.mkOption {
+          type = lib.types.str;
+          default = "root";
+        };
+        permissions = lib.mkOption {
+          type = lib.types.str;
+          default = "700";
+        };
+      };
+
+      symlink_opts = { ... }: {
         options = {
-          target = lib.mkOption {
-            type = lib.types.path;
-            default = null;
-          };
           origin = lib.mkOption {
             type = lib.types.path;
             default = null;
-          };
-          force = lib.mkOption {
-            type = lib.types.bool;
-            default = true;
-            description = "will remove and replace the file/folder if the it does not match the rule";
           };
           create_parent_dir = lib.mkOption {
             type = lib.types.bool;
             default = true;
           };
-          user = lib.mkOption {
-            type = lib.types.str;
-            default = user;
-          };
-          group = lib.mkOption {
-            type = lib.types.str;
-            default = "root";
-          };
-          permissions = lib.mkOption {
-            type = lib.types.str;
-            default = "700";
-          };
-        };
+        }
+        // common_opts;
       };
+      dir_opts = { ... }: { options = common_opts; };
     in
     {
-      my.symlinks = lib.mkOption {
-        default = [ ];
-        type = lib.types.listOf (lib.types.submodule opts);
+      my = {
+        symlinks = lib.mkOption {
+          default = [ ];
+          type = lib.types.listOf (lib.types.submodule symlink_opts);
+        };
+        dirs = lib.mkOption {
+          default = [ ];
+          type = lib.types.listOf (lib.types.submodule dir_opts);
+        };
       };
     };
 
@@ -55,7 +66,7 @@
     systemd.tmpfiles.settings =
       let
         one_symlink = opts: num: {
-          "${toString num}-paths" = lib.mkMerge [
+          "${toString num}-symlink" = lib.mkMerge [
             (lib.mkIf opts.create_parent_dir {
               ${dirOf opts.target}."d${lib.optionalString opts.force "="}" = {
                 user = opts.user;
@@ -73,9 +84,24 @@
             }
           ];
         };
-        numbers = (lib.imap0 (i: v: i) config.my.symlinks);
+        one_dir = opts: num: {
+          "${toString num}-dir" = {
+            ${opts.target}."d${lib.optionalString opts.force "="}" = {
+              user = opts.user;
+              group = opts.group;
+              mode = opts.permissions;
+            };
+          };
+        };
+        numbers = list: (lib.imap0 (i: v: i) list);
+        mkTmpfiles = fun: list: map (num: fun (builtins.elemAt list num) num) (numbers list);
       in
-      lib.mkMerge (map (n: one_symlink (builtins.elemAt config.my.symlinks n) n) numbers);
+      lib.mkMerge (
+        lib.flatten [
+          (mkTmpfiles one_symlink config.my.symlinks)
+          (mkTmpfiles one_dir config.my.dirs)
+        ]
+      );
 
     systemd.user.services."symlink_dotfiles" =
       let
