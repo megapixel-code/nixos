@@ -149,6 +149,7 @@
       preferences = {
         "widget.use-xdg-desktop-portal.file-picker" = 1;
         "browser.search.suggest.enabled" = true;
+        "browser.startup.page" = 3; # auto restore previous windows and tabs
       };
 
       # find syntax examples : find / -type f -name "mozilla.cfg"
